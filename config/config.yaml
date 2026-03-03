@@ -1,0 +1,27 @@
+# config/config.yaml
+
+samples_file: "metadata/samples_PE.txt"
+
+# Where your raw fastq files are
+raw_dir: "data/fastq_raw"
+
+# Output directories
+results_dir: "results"
+
+# Reference (CHANGE THESE if your organism is not human)
+# Ensembl FTP links usually work well.
+genome_fa_url: "https://ftp.ensembl.org/pub/release-112/fasta/homo_sapiens/dna/Homo_sapiens.GRCh38.dna.primary_assembly.fa.gz"
+gtf_url:       "https://ftp.ensembl.org/pub/release-112/gtf/homo_sapiens/Homo_sapiens.GRCh38.112.gtf.gz"
+
+# HISAT2 index prefix (files like *.ht2 will be created)
+hisat2_index_prefix: "resources/hisat2/grch38"
+
+# fastp settings
+fastp:
+  qualified_quality_phred: 20
+  length_required: 30
+
+# featureCounts settings
+featurecounts:
+  strand: 0        # 0=unstranded, 1=forward, 2=reverse
+  threads: 8
