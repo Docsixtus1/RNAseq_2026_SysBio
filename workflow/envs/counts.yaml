@@ -1,0 +1,6 @@
+name: rnaseq_counts
+channels:
+  - conda-forge
+  - bioconda
+dependencies:
+  - subread

@@ -1,0 +1,3 @@
+WorkflowError in file /opt/students/chidiebere.onyima/RNAseq_2026_SysBio/workflow/Snakefile, line 3:
+Workflow defines configfile config/config.yaml but it is not present or accessible (full checked path: /opt/students/chidiebere.onyima/RNAseq_2026_SysBio/workflow/config/config.yaml).
+  File "/opt/students/chidiebere.onyima/RNAseq_2026_SysBio/workflow/Snakefile", line 3, in <module>

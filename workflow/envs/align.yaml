@@ -1,0 +1,7 @@
+name: rnaseq_align
+channels:
+  - conda-forge
+  - bioconda
+dependencies:
+  - hisat2
+  - samtools

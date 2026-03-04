@@ -1,0 +1,6 @@
+name: rnaseq_fastp
+channels:
+  - conda-forge
+  - bioconda
+dependencies:
+  - fastp

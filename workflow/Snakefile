@@ -9,122 +9,15 @@ RESULTS_DIR  = config["results_dir"]
 with open(SAMPLES_FILE) as f:
     SAMPLES = [x.strip() for x in f if x.strip() and not x.startswith("#")]
 
+include: "rules/qc.smk"
+include: "rules/fastp.smk"
+include: "rules/align.smk"
+include: "rules/counts.smk"
+
 rule all:
     input:
-        f"{RESULTS_DIR}/qc/multiqc_report.html",
-        expand(f"{RESULTS_DIR}/fastp/{{sample}}_1.trim.fastq.gz", sample=SAMPLES),
-        expand(f"{RESULTS_DIR}/fastp/{{sample}}_2.trim.fastq.gz", sample=SAMPLES),
-        expand(f"{RESULTS_DIR}/align/{{sample}}.sorted.bam", sample=SAMPLES),
-        f"{RESULTS_DIR}/counts/featureCounts.txt"
-
-# ---------------- QC ----------------
-rule fastqc_raw:
-    input:
-        r1 = f"{RAW_DIR}/{{sample}}_1.fastq",
-        r2 = f"{RAW_DIR}/{{sample}}_2.fastq"
-    output:
-        html1 = f"{RESULTS_DIR}/qc/fastqc/{{sample}}_1_fastqc.html",
-        zip1  = f"{RESULTS_DIR}/qc/fastqc/{{sample}}_1_fastqc.zip",
-        html2 = f"{RESULTS_DIR}/qc/fastqc/{{sample}}_2_fastqc.html",
-        zip2  = f"{RESULTS_DIR}/qc/fastqc/{{sample}}_2_fastqc.zip"
-    conda: "envs/qc.yaml"
-    threads: 2
-    shell:
-        """
-        mkdir -p {RESULTS_DIR}/qc/fastqc
-        fastqc -t {threads} -o {RESULTS_DIR}/qc/fastqc {input.r1} {input.r2}
-        """
-
-rule multiqc_raw:
-    input:
-        expand(f"{RESULTS_DIR}/qc/fastqc/{{sample}}_1_fastqc.zip", sample=SAMPLES),
-        expand(f"{RESULTS_DIR}/qc/fastqc/{{sample}}_2_fastqc.zip", sample=SAMPLES)
-    output:
-        f"{RESULTS_DIR}/qc/multiqc_report.html"
-    conda: "envs/qc.yaml"
-    shell:
-        """
-        mkdir -p {RESULTS_DIR}/qc
-        multiqc -o {RESULTS_DIR}/qc {RESULTS_DIR}/qc/fastqc
-        """
-
-# ---------------- TRIM ----------------
-rule fastp_trim:
-    input:
-        r1 = f"{RAW_DIR}/{{sample}}_1.fastq",
-        r2 = f"{RAW_DIR}/{{sample}}_2.fastq"
-    output:
-        r1t = f"{RESULTS_DIR}/fastp/{{sample}}_1.trim.fastq.gz",
-        r2t = f"{RESULTS_DIR}/fastp/{{sample}}_2.trim.fastq.gz",
-        html = f"{RESULTS_DIR}/fastp/{{sample}}.fastp.html",
-        json = f"{RESULTS_DIR}/fastp/{{sample}}.fastp.json"
-    conda: "envs/fastp.yaml"
-    threads: 8
-    params:
-        q = config["fastp"]["qualified_quality_phred"],
-        l = config["fastp"]["length_required"]
-    shell:
-        """
-        mkdir -p {RESULTS_DIR}/fastp
-        fastp -i {input.r1} -I {input.r2} \
-              -o {output.r1t} -O {output.r2t} \
-              --qualified_quality_phred {params.q} \
-              --length_required {params.l} \
-              --thread {threads} \
-              -h {output.html} -j {output.json}
-        """
-
-# ---------------- ALIGN ----------------
-rule hisat2_build_index:
-    input:
-        fa = "resources/genome/genome.fa"
-    output:
-        idx = touch("resources/hisat2/.built")
-    conda: "envs/align.yaml"
-    threads: 8
-    params:
-        prefix = config["hisat2_index_prefix"]
-    shell:
-        """
-        mkdir -p resources/hisat2
-        hisat2-build -p {threads} {input.fa} {params.prefix}
-        touch {output.idx}
-        """
-
-rule hisat2_align_sort:
-    input:
-        idx = "resources/hisat2/.built",
-        r1t = f"{RESULTS_DIR}/fastp/{{sample}}_1.trim.fastq.gz",
-        r2t = f"{RESULTS_DIR}/fastp/{{sample}}_2.trim.fastq.gz"
-    output:
-        bam = f"{RESULTS_DIR}/align/{{sample}}.sorted.bam",
-        bai = f"{RESULTS_DIR}/align/{{sample}}.sorted.bam.bai"
-    conda: "envs/align.yaml"
-    threads: 8
-    params:
-        prefix = config["hisat2_index_prefix"]
-    shell:
-        """
-        mkdir -p {RESULTS_DIR}/align
-        hisat2 -p {threads} -x {params.prefix} \
-               -1 {input.r1t} -2 {input.r2t} \
-        | samtools sort -@ {threads} -o {output.bam}
-        samtools index {output.bam}
-        """
-
-# ---------------- COUNTS ----------------
-rule featurecounts:
-    input:
-        bams = expand(f"{RESULTS_DIR}/align/{{sample}}.sorted.bam", sample=SAMPLES),
-        gtf  = "resources/genome/genes.gtf"
-    output:
-        out = f"{RESULTS_DIR}/counts/featureCounts.txt"
-    conda: "envs/counts.yaml"
-    threads: 8
-    params:
-        strand = config["featurecounts"]["strand"]
-    shell:
-        """
-        mkdir -p {RESULTS_DIR}/counts
-        featureCounts -T {threads} -p -s {params.strand} -a {input.gtf} -o {output.out} {input.bams}
-        """
+        os.path.join(RESULTS_DIR, "qc", "multiqc_report.html"),
+        expand(os.path.join(RESULTS_DIR, "fastp", "{sample}_1.trim.fastq.gz"), sample=SAMPLES),
+        expand(os.path.join(RESULTS_DIR, "fastp", "{sample}_2.trim.fastq.gz"), sample=SAMPLES),
+        expand(os.path.join(RESULTS_DIR, "align", "{sample}.sorted.bam"), sample=SAMPLES),
+        os.path.join(RESULTS_DIR, "counts", "featureCounts.txt")

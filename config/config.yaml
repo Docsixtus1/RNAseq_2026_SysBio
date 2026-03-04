@@ -25,3 +25,6 @@ fastp:
 featurecounts:
   strand: 0        # 0=unstranded, 1=forward, 2=reverse
   threads: 8
+
+multiqc:
+  extra: "--verbose"
