@@ -28,3 +28,5 @@ featurecounts:
 
 multiqc:
   extra: "--verbose"
+# Samplesheet for DEG analysis
+samplesheet: "metadata/samplesheet.csv"
